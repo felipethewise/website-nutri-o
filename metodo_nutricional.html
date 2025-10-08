@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Nutrição Interativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Green Accent -->
+    <!-- Application Structure Plan: A single-page, thematic scrolling application designed to guide the user from core nutritional principles to practical daily application. Structure: Hero -> Core Principles (cards) -> Interactive Daily Meal Guide (JS-powered tabs) -> "Visualize Your Transformation" (Chart.js comparison) -> Key Takeaways. This structure breaks down complex information into manageable, interactive steps, improving comprehension and engagement over a static document format. -->
+    <!-- Visualization & Content Choices: 1. Core Principles: Report info on carbs/proteins -> Goal: Inform -> Presentation: Thematic cards -> Interaction: Simple hover effects for engagement -> Justification: Breaks down foundational concepts visually before diving into details. Method: HTML/Tailwind. 2. Meal Plan: Report meal guidelines -> Goal: Organize/Instruct -> Presentation: Interactive tabs -> Interaction: User clicks meal buttons (Breakfast, etc.) to reveal specific advice via JS -> Justification: Active participation in exploring the meal plan is more effective than passive reading. Method: HTML/Tailwind/JS. 3. Diet Comparison: Report's bar chart data -> Goal: Compare -> Viz: Grouped Bar Chart -> Interaction: Animated on load, tooltips on hover -> Justification: Visually reinforces the key message of shifting macronutrient balance. Library: Chart.js/Canvas. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4;
+            color: #44403c;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .meal-btn {
+            transition: all 0.3s ease;
+        }
+        .meal-btn.active {
+            background-color: #10b981;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-bold text-emerald-700 tracking-tight">Transforme sua Relação com a Comida</h1>
+            <p class="mt-4 text-lg md:text-xl text-stone-600 max-w-3xl mx-auto">Descubra um método de alimentação focado em resultados, sem restrições extremas. Aprenda a nutrir seu corpo de forma inteligente e sustentável.</p>
+        </header>
+
+        <section id="principles" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-2 text-stone-800">Os Pilares da Sua Nova Alimentação</h2>
+            <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">
+                Nesta seção, você entenderá os três conceitos fundamentais que guiarão sua jornada. Não se trata de cortar alimentos, mas de rebalancear suas escolhas para otimizar sua saúde e atingir seus objetivos.
+            </p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-md border border-stone-200 hover:shadow-lg transition-shadow duration-300">
+                    <h3 class="text-2xl font-bold text-emerald-600 mb-4">Gestão de Carboidratos</h3>
+                    <p class="text-stone-600">Aprenderemos a consumir carboidratos de forma estratégica. O foco não é eliminá-los, mas sim reduzir o excesso e priorizar fontes de maior qualidade, dando preferência a porções menores e evitando-os em momentos específicos do dia.</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-md border border-stone-200 hover:shadow-lg transition-shadow duration-300">
+                    <h3 class="text-2xl font-bold text-emerald-600 mb-4">Prioridade em Proteínas</h3>
+                    <p class="text-stone-600">As proteínas são essenciais para a saciedade e a manutenção da massa muscular. Aumentar a ingestão de fontes magras de proteína em todas as refeições ajudará a controlar a fome e a otimizar a composição corporal durante o processo de emagrecimento.</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-md border border-stone-200 hover:shadow-lg transition-shadow duration-300">
+                    <h3 class="text-2xl font-bold text-emerald-600 mb-4">Nutrientes Essenciais</h3>
+                    <p class="text-stone-600">Frutas, vegetais e laticínios são a base para o fornecimento de vitaminas e minerais. Eles garantem o bom funcionamento do corpo, fortalecem a imunidade e complementam sua dieta com fibras, promovendo mais saúde e bem-estar.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="meal-guide" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-2 text-stone-800">Guia de Refeições Interativo</h2>
+            <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">
+                Navegue pelas refeições do dia para descobrir o que comer e quais estratégias adotar em cada momento. Clique em um período para ver as recomendações detalhadas e exemplos práticos.
+            </p>
+            <div class="flex justify-center flex-wrap gap-3 md:gap-4 mb-8">
+                <button id="btn-cafe" class="meal-btn active text-stone-700 font-semibold py-2 px-5 rounded-full bg-white shadow-sm border border-stone-200" onclick="showMeal('cafe')">Café da Manhã</button>
+                <button id="btn-almoco" class="meal-btn text-stone-700 font-semibold py-2 px-5 rounded-full bg-white shadow-sm border border-stone-200" onclick="showMeal('almoco')">Almoço</button>
+                <button id="btn-tarde" class="meal-btn text-stone-700 font-semibold py-2 px-5 rounded-full bg-white shadow-sm border border-stone-200" onclick="showMeal('tarde')">Lanche da Tarde</button>
+                <button id="btn-janta" class="meal-btn text-stone-700 font-semibold py-2 px-5 rounded-full bg-white shadow-sm border border-stone-200" onclick="showMeal('janta')">Jantar</button>
+            </div>
+
+            <div id="meal-content" class="bg-white p-8 rounded-xl shadow-md border border-stone-200 min-h-[250px]">
+                <div id="content-cafe">
+                    <h3 class="text-2xl font-bold text-emerald-600 mb-4">☕ Café da Manhã: Comece com Proteína</h3>
+                    <p class="text-stone-700">A primeira refeição do dia é crucial. Priorize alimentos que ofereçam saciedade e energia estável. O objetivo é comer de forma limpa, sem rigidez excessiva.</p>
+                    <ul class="list-disc list-inside mt-4 text-stone-600 space-y-2">
+                        <li><strong>Foco principal:</strong> Ovos, queijos, iogurtes e frutas.</li>
+                        <li><strong>Evitar:</strong> Excesso de pães, bolos e cereais açucarados.</li>
+                        <li><strong>Exemplos práticos:</strong> Cuscuz com ovos; tapioca recheada com queijo e frango; vitamina de frutas com leite ou iogurte natural.</li>
+                    </ul>
+                </div>
+                <div id="content-almoco" class="hidden">
+                    <h3 class="text-2xl font-bold text-emerald-600 mb-4">🍽️ Almoço: Equilíbrio no Prato</h3>
+                    <p class="text-stone-700">No almoço, você pode consumir carboidratos, mas com moderação. A maior parte do seu prato deve ser composta por fontes de proteína e uma variedade de vegetais.</p>
+                     <ul class="list-disc list-inside mt-4 text-stone-600 space-y-2">
+                        <li><strong>Foco principal:</strong> Aumentar a porção de proteína (carnes, frango, peixe, ovos) e preencher o prato com verduras e legumes.</li>
+                        <li><strong>Moderação:</strong> Reduza a quantidade de arroz e feijão. Por exemplo, se costumava comer duas conchas, tente apenas uma.</li>
+                        <li><strong>Resultado:</strong> Maior saciedade com menor densidade calórica, facilitando o déficit calórico.</li>
+                    </ul>
+                </div>
+                <div id="content-tarde" class="hidden">
+                     <h3 class="text-2xl font-bold text-emerald-600 mb-4">🏃 Lanche da Tarde: Refeição Opcional</h3>
+                    <p class="text-stone-700">Esta refeição não é obrigatória e pode ser pulada para ajudar a garantir o déficit calórico. No entanto, se sentir muita fome, especialmente após o treino, opte por algo leve.</p>
+                     <ul class="list-disc list-inside mt-4 text-stone-600 space-y-2">
+                        <li><strong>Quando comer:</strong> Apenas se a fome for intensa, preferencialmente após o treino.</li>
+                        <li><strong>O que comer:</strong> Escolha alimentos de fácil digestão. Evite massas e carboidratos pesados.</li>
+                        <li><strong>Exemplos:</strong> Um iogurte natural, um punhado de castanhas, um suco de frutas sem açúcar ou um chá.</li>
+                    </ul>
+                </div>
+                <div id="content-janta" class="hidden">
+                     <h3 class="text-2xl font-bold text-emerald-600 mb-4">🌙 Jantar: Leveza para Terminar o Dia</h3>
+                    <p class="text-stone-700">O jantar deve ser leve para não sobrecarregar o sistema digestivo durante a noite. A regra de ouro é evitar carboidratos e não comer muito tarde.</p>
+                     <ul class="list-disc list-inside mt-4 text-stone-600 space-y-2">
+                        <li><strong>Foco principal:</strong> Proteínas magras (frango grelhado, omelete, peixe) e uma grande porção de salada e legumes cozidos.</li>
+                        <li><strong>Restrição:</strong> Sem arroz, pão, macarrão ou batata.</li>
+                        <li><strong>Dica:</strong> Um lanche reforçado, como uma salada completa com frango desfiado, ou um prato de sopa de legumes com carne, são ótimas opções.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="visualization" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-2 text-stone-800">Visualizando Sua Transformação</h2>
+             <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">
+                Este gráfico ilustra a mudança fundamental na composição da sua dieta. Veja de forma clara como rebalancear suas escolhas, diminuindo a dependência de carboidratos e aumentando a ingestão de nutrientes que promovem saciedade e saúde.
+            </p>
+            <div class="bg-white p-4 sm:p-8 rounded-xl shadow-md border border-stone-200">
+                <div class="chart-container">
+                    <canvas id="dietChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+         <section id="takeaways">
+            <h2 class="text-3xl font-bold text-center mb-2 text-stone-800">Resumo para o Sucesso</h2>
+             <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">
+                Para facilitar, aqui estão os pontos-chave que você deve sempre lembrar. Internalize estas regras simples para tornar sua nova rotina alimentar um hábito natural e duradouro.
+            </p>
+            <div class="max-w-2xl mx-auto bg-emerald-50 p-8 rounded-xl border-l-4 border-emerald-500">
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
+                        <span class="text-stone-700">Reduza, não elimine, os carboidratos. Menos pão e arroz, mais escolhas inteligentes.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
+                        <span class="text-stone-700">Aumente a proteína em todas as refeições para controlar a fome e se sentir mais forte.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
+                        <span class="text-stone-700">Evite carboidratos no jantar para um sono melhor e resultados mais rápidos.</span>
+                    </li>
+                     <li class="flex items-start">
+                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
+                        <span class="text-stone-700">Beba bastante água ao longo do dia. Hidratação é fundamental.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
+                        <span class="text-stone-700">Disciplina e organização são mais importantes que restrições severas. Seja consistente.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8 border-t border-stone-200">
+        <p class="text-stone-500">Este é um guia educacional. Consulte sempre um profissional de nutrição para um plano individualizado.</p>
+    </footer>
+
+    <script>
+        const mealContents = {
+            cafe: document.getElementById('content-cafe'),
+            almoco: document.getElementById('content-almoco'),
+            tarde: document.getElementById('content-tarde'),
+            janta: document.getElementById('content-janta')
+        };
+        const mealButtons = {
+            cafe: document.getElementById('btn-cafe'),
+            almoco: document.getElementById('btn-almoco'),
+            tarde: document.getElementById('btn-tarde'),
+            janta: document.getElementById('btn-janta')
+        };
+
+        function showMeal(mealName) {
+            Object.values(mealContents).forEach(content => content.classList.add('hidden'));
+            Object.values(mealButtons).forEach(button => button.classList.remove('active'));
+            
+            if (mealContents[mealName]) {
+                mealContents[mealName].classList.remove('hidden');
+            }
+            if (mealButtons[mealName]) {
+                mealButtons[mealName].classList.add('active');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('dietChart').getContext('2d');
+            const dietChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Proteínas', 'Frutas e Vegetais', 'Carboidratos'],
+                    datasets: [{
+                        label: 'Composição Antiga (Estimativa)',
+                        data: [2, 3, 7],
+                        backgroundColor: '#f59e0b',
+                        borderColor: '#d97706',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }, {
+                        label: 'Nova Composição (Meta)',
+                        data: [6, 3, 1],
+                        backgroundColor: '#10b981',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Rebalanceamento de Macronutrientes',
+                            font: {
+                                size: 18,
+                                weight: 'bold',
+                            },
+                            color: '#44403c',
+                            padding: {
+                                bottom: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y + ' partes (de 10)';
+                                    }
+                                    return label;
+                                }
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                             title: {
+                                display: true,
+                                text: 'Proporção na Dieta (Partes)'
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
+
