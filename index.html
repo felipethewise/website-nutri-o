@@ -4,15 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guia de Nutrição Interativo</title>
+
+    <meta name="google-site-verification" content="google6117d9eeb64155db.html" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- Chosen Palette: Warm Neutrals with Green Accent -->
-    <!-- Application Structure Plan: A single-page, thematic scrolling application designed to guide the user from core nutritional principles to practical daily application. Structure: Hero -> Core Principles (cards) -> Interactive Daily Meal Guide (JS-powered tabs) -> "Visualize Your Transformation" (Chart.js comparison) -> Key Takeaways. This structure breaks down complex information into manageable, interactive steps, improving comprehension and engagement over a static document format. -->
-    <!-- Visualization & Content Choices: 1. Core Principles: Report info on carbs/proteins -> Goal: Inform -> Presentation: Thematic cards -> Interaction: Simple hover effects for engagement -> Justification: Breaks down foundational concepts visually before diving into details. Method: HTML/Tailwind. 2. Meal Plan: Report meal guidelines -> Goal: Organize/Instruct -> Presentation: Interactive tabs -> Interaction: User clicks meal buttons (Breakfast, etc.) to reveal specific advice via JS -> Justification: Active participation in exploring the meal plan is more effective than passive reading. Method: HTML/Tailwind/JS. 3. Diet Comparison: Report's bar chart data -> Goal: Compare -> Viz: Grouped Bar Chart -> Interaction: Animated on load, tooltips on hover -> Justification: Visually reinforces the key message of shifting macronutrient balance. Library: Chart.js/Canvas. -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -143,157 +141,4 @@
              <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">
                 Para facilitar, aqui estão os pontos-chave que você deve sempre lembrar. Internalize estas regras simples para tornar sua nova rotina alimentar um hábito natural e duradouro.
             </p>
-            <div class="max-w-2xl mx-auto bg-emerald-50 p-8 rounded-xl border-l-4 border-emerald-500">
-                <ul class="space-y-4">
-                    <li class="flex items-start">
-                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
-                        <span class="text-stone-700">Reduza, não elimine, os carboidratos. Menos pão e arroz, mais escolhas inteligentes.</span>
-                    </li>
-                    <li class="flex items-start">
-                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
-                        <span class="text-stone-700">Aumente a proteína em todas as refeições para controlar a fome e se sentir mais forte.</span>
-                    </li>
-                    <li class="flex items-start">
-                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
-                        <span class="text-stone-700">Evite carboidratos no jantar para um sono melhor e resultados mais rápidos.</span>
-                    </li>
-                     <li class="flex items-start">
-                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
-                        <span class="text-stone-700">Beba bastante água ao longo do dia. Hidratação é fundamental.</span>
-                    </li>
-                    <li class="flex items-start">
-                        <span class="text-emerald-500 font-bold text-xl mr-3">✓</span>
-                        <span class="text-stone-700">Disciplina e organização são mais importantes que restrições severas. Seja consistente.</span>
-                    </li>
-                </ul>
-            </div>
-        </section>
-        
-        <section id="call-to-action" class="mb-20 mt-16">
-    <div class="max-w-4xl mx-auto bg-emerald-100 p-8 md:p-10 rounded-xl shadow-xl border-t-4 border-emerald-600 text-center">
-        <h2 class="text-3xl font-bold text-emerald-800 mb-4">Pronto para o Próximo Nível?</h2>
-        <p class="text-stone-700 text-lg mb-6">
-            Caso você tenha interesse em seguir em frente e obter um **manual completo** utilizado por nutricionistas sobre essa dieta e suas variações, acesse o link abaixo.
-        </p>
-        <a href="https://pay.kiwify.com.br/nEteis0"
-           class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 shadow-lg uppercase tracking-wider">
-            Acesse o Manual Completo Agora
-        </a>
-        <p class="text-sm text-stone-500 mt-4">
-            (Você será redirecionado para o checkout seguro da Kiwify)
-        </p>
-    </div>
-    </section>
-
-    </main>
-
-    <footer class="text-center py-8 border-t border-stone-200">
-        <p class="text-stone-500">Este é um guia educacional. Consulte sempre um profissional de nutrição para um plano individualizado.</p>
-    </footer>
-
-    <script>
-        const mealContents = {
-            cafe: document.getElementById('content-cafe'),
-            almoco: document.getElementById('content-almoco'),
-            tarde: document.getElementById('content-tarde'),
-            janta: document.getElementById('content-janta')
-        };
-        const mealButtons = {
-            cafe: document.getElementById('btn-cafe'),
-            almoco: document.getElementById('btn-almoco'),
-            tarde: document.getElementById('btn-tarde'),
-            janta: document.getElementById('btn-janta')
-        };
-
-        function showMeal(mealName) {
-            Object.values(mealContents).forEach(content => content.classList.add('hidden'));
-            Object.values(mealButtons).forEach(button => button.classList.remove('active'));
-            
-            if (mealContents[mealName]) {
-                mealContents[mealName].classList.remove('hidden');
-            }
-            if (mealButtons[mealName]) {
-                mealButtons[mealName].classList.add('active');
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const ctx = document.getElementById('dietChart').getContext('2d');
-            const dietChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Proteínas', 'Frutas e Vegetais', 'Carboidratos'],
-                    datasets: [{
-                        label: 'Composição Antiga (Estimativa)',
-                        data: [2, 3, 7],
-                        backgroundColor: '#f59e0b',
-                        borderColor: '#d97706',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    }, {
-                        label: 'Nova Composição (Meta)',
-                        data: [6, 3, 1],
-                        backgroundColor: '#10b981',
-                        borderColor: '#059669',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: 'Rebalanceamento de Macronutrientes',
-                            font: {
-                                size: 18,
-                                weight: 'bold',
-                            },
-                            color: '#44403c',
-                            padding: {
-                                bottom: 20
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.dataset.label || '';
-                                    if (label) {
-                                        label += ': ';
-                                    }
-                                    if (context.parsed.y !== null) {
-                                        label += context.parsed.y + ' partes (de 10)';
-                                    }
-                                    return label;
-                                }
-                            }
-                        },
-                        legend: {
-                            position: 'top',
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 10,
-                             title: {
-                                display: true,
-                                text: 'Proporção na Dieta (Partes)'
-                            }
-                        }
-                    },
-                    animation: {
-                        duration: 1000,
-                        easing: 'easeInOutQuart'
-                    }
-                }
-            });
-        });
-    </script>
-
-</body>
-</html>
-
-
-
+            <div class="max-w-2xl mx-auto bg-emerald-50 p-8 rounded-xl
